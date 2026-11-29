@@ -25,6 +25,7 @@ import { writeTextToClipboard } from "~/hooks/useCopyToClipboard";
 import { useStableCallback } from "~/hooks/useStableCallback";
 import { useTheme } from "~/hooks/useTheme";
 import { useWorkspaceMutationRefresh } from "~/hooks/useWorkspaceMutationRefresh";
+import { useAssetDownload } from "~/assets/assetUrls";
 import { useFileContextMenu, type FileContextMenuAction } from "~/fileContextMenu";
 import { readLocalApi } from "~/localApi";
 import { FCODE_PIERRE_ICONS } from "~/pierre-icons";
@@ -184,6 +185,7 @@ export default function FileBrowserPanel({
   const { resolvedTheme } = useTheme();
   const composerRef = useComposerHandleContext();
   const fileContextMenu = useFileContextMenu(environmentId);
+  const download = useAssetDownload(environmentId);
   const {
     entries: directoryEntries,
     load,
@@ -249,6 +251,7 @@ export default function FileBrowserPanel({
         const clicked = await api.contextMenu.show(
           [
             ...fileMenuItems,
+            ...(item.kind === "directory" ? [] : [{ id: "download", label: gt("Download") }]),
             { id: "copy-mention", label: gt("Copy mention") },
             { id: "add-to-chat", label: gt("Add to chat") },
           ],
@@ -261,6 +264,23 @@ export default function FileBrowserPanel({
           fileMenuItems.some((entry) => entry.id === clicked) || clicked.startsWith("editor:");
         if (isFileMenuAction) {
           await fileContextMenu.activate(clicked as FileContextMenuAction, fileTarget);
+          return;
+        }
+        if (clicked === "download") {
+          // An absolute path serves both workspace and host folders.
+          const resource = {
+            _tag: "draft-workspace-file",
+            cwd,
+            path: joinHostPath(cwd, relativePath),
+            disposition: "attachment",
+          } as const;
+          await download(resource, relativePath).catch((error: unknown) =>
+            toastManager.add({
+              type: "error",
+              title: gt("Could not save file"),
+              description: thrownErrorMessage(error, m) ?? gt("Please try again."),
+            }),
+          );
           return;
         }
         if (clicked === "copy-mention") {

@@ -1510,6 +1510,7 @@
   "10348092dfed8b11": "That VS Code theme has no \"editor.background\" color, so there is nothing to build a palette from.",
   "206811f6f441bfc7": "This project sets up worktrees with its own command, which nobody has approved as it is written now. This connection cannot approve it: approve it from a client that can use the terminal.",
   "b8087c9a70c26da9": "Could not approve the worktree layout command.",
+  "122b9cea7561b102": "The file could not be loaded. Try again.",
   "6dff8d487001c6cf": "Responsive",
   "f5f61c338cc5aeb5": "Browser device toolbar",
   "3b4eb5b5ec5e60cb": "Browser device preset",
@@ -3220,10 +3221,7 @@
     {
       "t": "span",
       "i": 2,
-      "c": [
-        " ",
-        "on the computer that opened this page"
-      ]
+      "c": [" ", "on the computer that opened this page"]
     }
   ],
   "b2d53b4d1d48fbef": [
@@ -3235,10 +3233,7 @@
     {
       "t": "span",
       "i": 2,
-      "c": [
-        " ",
-        "· whoever runs it gets this access"
-      ]
+      "c": [" ", "· whoever runs it gets this access"]
     }
   ],
   "c54cc9c75db9dc58": "Only approve a sign-in you just started.",
@@ -5554,7 +5549,6 @@
   "1fa77e2215e127aa": "Show HTML source",
   "6323535f64b8ee07": "Show rendered page",
   "bacac727c7de559b": "Could not load this file.",
-  "122b9cea7561b102": "The file could not be loaded. Try again.",
   "dc429ef6ac7de65e": "Could not save file",
   "d32b07774b698afa": "Please try again.",
   "9ca4c5ac872f9163": "Unable to load audio.",
@@ -5639,6 +5633,7 @@
   "a2bded0a93096ada": "Refreshing…",
   "d01b4e0c6eb73eed": "Refresh files",
   "67e51fb7f3d0c0c0": "Search files",
+  "5004547dc22a40db": "Download",
   "cd70aabc7dad56a8": "Copy mention",
   "3c3e2a86f7fb439d": "Failed to copy mention",
   "b3a779a7cf9fccab": "Open a chat for this project and try again.",
@@ -10132,7 +10127,6 @@
   "8c24e88e226fce57": "Install failed.",
   "132b21b672824737": "Could not check for updates",
   "d1c62f207937d80b": "Update check failed.",
-  "5004547dc22a40db": "Download",
   "7d04c4f0bdb67741": "Up to Date",
   "943047215ad556d5": "Check for Updates",
   "a474bef3f2ff5815": "Update available.",

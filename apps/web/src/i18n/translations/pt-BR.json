@@ -1510,6 +1510,7 @@
   "10348092dfed8b11": "Esse tema do VS Code não tem a cor \"editor.background\", então não há base para criar uma paleta.",
   "206811f6f441bfc7": "Este projeto prepara os worktrees com um comando próprio, que ninguém aprovou como está escrito agora. Esta conexão não pode aprová-lo: aprove-o em um cliente que possa usar o terminal.",
   "b8087c9a70c26da9": "Não foi possível aprovar o comando de layout de worktree.",
+  "122b9cea7561b102": "Não foi possível carregar o arquivo. Tente novamente.",
   "6dff8d487001c6cf": "Responsivo",
   "f5f61c338cc5aeb5": "Barra de dispositivos do navegador",
   "3b4eb5b5ec5e60cb": "Predefinição de dispositivo do navegador",
@@ -3220,10 +3221,7 @@
     {
       "t": "span",
       "i": 2,
-      "c": [
-        " ",
-        "no computador que abriu esta página"
-      ]
+      "c": [" ", "no computador que abriu esta página"]
     }
   ],
   "b2d53b4d1d48fbef": [
@@ -3235,10 +3233,7 @@
     {
       "t": "span",
       "i": 2,
-      "c": [
-        " ",
-        "· quem executar recebe este acesso"
-      ]
+      "c": [" ", "· quem executar recebe este acesso"]
     }
   ],
   "c54cc9c75db9dc58": "Aprove apenas um login que você acabou de iniciar.",
@@ -5552,7 +5547,6 @@
   "1fa77e2215e127aa": "Mostrar o código HTML",
   "6323535f64b8ee07": "Mostrar a página renderizada",
   "bacac727c7de559b": "Não foi possível carregar este arquivo.",
-  "122b9cea7561b102": "Não foi possível carregar o arquivo. Tente novamente.",
   "dc429ef6ac7de65e": "Não foi possível salvar o arquivo",
   "d32b07774b698afa": "Tente novamente.",
   "9ca4c5ac872f9163": "Não foi possível carregar o áudio.",
@@ -5637,6 +5631,7 @@
   "a2bded0a93096ada": "Atualizando…",
   "d01b4e0c6eb73eed": "Atualizar arquivos",
   "67e51fb7f3d0c0c0": "Pesquisar arquivos",
+  "5004547dc22a40db": "Baixar",
   "cd70aabc7dad56a8": "Copiar menção",
   "3c3e2a86f7fb439d": "Falha ao copiar a menção",
   "b3a779a7cf9fccab": "Abra um chat deste projeto e tente novamente.",
@@ -10122,7 +10117,6 @@
   "8c24e88e226fce57": "A instalação falhou.",
   "132b21b672824737": "Não foi possível verificar atualizações",
   "d1c62f207937d80b": "A verificação de atualizações falhou.",
-  "5004547dc22a40db": "Baixar",
   "7d04c4f0bdb67741": "Atualizado",
   "943047215ad556d5": "Verificar atualizações",
   "a474bef3f2ff5815": "Atualização disponível.",

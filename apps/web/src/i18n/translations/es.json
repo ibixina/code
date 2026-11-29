@@ -1510,6 +1510,7 @@
   "10348092dfed8b11": "Ese tema de VS Code no tiene el color \"editor.background\", así que no hay nada a partir de lo que crear una paleta.",
   "206811f6f441bfc7": "Este proyecto prepara los worktrees con su propio comando, que nadie ha aprobado tal como está escrito ahora. Esta conexión no puede aprobarlo: apruébalo desde un cliente que pueda usar el terminal.",
   "b8087c9a70c26da9": "No se pudo aprobar el comando de diseño de worktrees.",
+  "122b9cea7561b102": "No se pudo cargar el archivo. Vuelve a intentarlo.",
   "6dff8d487001c6cf": "Adaptable",
   "f5f61c338cc5aeb5": "Barra de dispositivos del navegador",
   "3b4eb5b5ec5e60cb": "Dispositivo predefinido del navegador",
@@ -3220,10 +3221,7 @@
     {
       "t": "span",
       "i": 2,
-      "c": [
-        " ",
-        "en el ordenador que abrió esta página"
-      ]
+      "c": [" ", "en el ordenador que abrió esta página"]
     }
   ],
   "b2d53b4d1d48fbef": [
@@ -3235,10 +3233,7 @@
     {
       "t": "span",
       "i": 2,
-      "c": [
-        " ",
-        "· quien lo ejecute obtiene este acceso"
-      ]
+      "c": [" ", "· quien lo ejecute obtiene este acceso"]
     }
   ],
   "c54cc9c75db9dc58": "Aprueba solo un inicio de sesión que acabes de iniciar.",
@@ -5552,7 +5547,6 @@
   "1fa77e2215e127aa": "Mostrar el código fuente HTML",
   "6323535f64b8ee07": "Mostrar la página renderizada",
   "bacac727c7de559b": "No se pudo cargar este archivo.",
-  "122b9cea7561b102": "No se pudo cargar el archivo. Vuelve a intentarlo.",
   "dc429ef6ac7de65e": "No se pudo guardar el archivo",
   "d32b07774b698afa": "Vuelve a intentarlo.",
   "9ca4c5ac872f9163": "No se puede cargar el audio.",
@@ -5637,6 +5631,7 @@
   "a2bded0a93096ada": "Actualizando…",
   "d01b4e0c6eb73eed": "Actualizar archivos",
   "67e51fb7f3d0c0c0": "Buscar archivos",
+  "5004547dc22a40db": "Descargar",
   "cd70aabc7dad56a8": "Copiar mención",
   "3c3e2a86f7fb439d": "No se pudo copiar la mención",
   "b3a779a7cf9fccab": "Abre un chat para este proyecto y vuelve a intentarlo.",
@@ -10120,7 +10115,6 @@
   "8c24e88e226fce57": "Falló la instalación.",
   "132b21b672824737": "No se pudo buscar actualizaciones",
   "d1c62f207937d80b": "Falló la búsqueda de actualizaciones.",
-  "5004547dc22a40db": "Descargar",
   "7d04c4f0bdb67741": "Actualizado",
   "943047215ad556d5": "Buscar actualizaciones",
   "a474bef3f2ff5815": "Actualización disponible.",

@@ -1,4 +1,4 @@
-import { useMessages } from "gt-react";
+import { useGT, useMessages } from "gt-react";
 import { useAtomValue } from "@effect/atom-react";
 import {
   type AssetUrlState as RuntimeAssetUrlState,
@@ -69,6 +69,35 @@ export function useAssetUrlRefresh(
     const result = await refresh({ environmentId, input: { resource } });
     if (result._tag === "Failure") throw squashAtomCommandFailure(result);
     return resolveAssetUrl(httpBaseUrl, result.value.relativeUrl);
+  };
+}
+
+/** Saves a file resource (minted with `disposition: "attachment"`) to the viewer's downloads. */
+export function useAssetDownload(environmentId: EnvironmentId | null) {
+  const gt = useGT();
+  const createUrl = useAtomQueryRunner(assetEnvironment.createUrl, {
+    reportFailure: false,
+    refresh: true,
+  });
+  const connection = usePreparedConnection(environmentId);
+  const httpBaseUrl = connection._tag === "Some" ? connection.value.httpBaseUrl : null;
+  return async (resource: AssetResource, name: string) => {
+    if (environmentId === null || httpBaseUrl === null) {
+      throw new Error(gt("Reconnect to the environment and try again."));
+    }
+    const result = await createUrl({ environmentId, input: { resource } });
+    if (result._tag === "Failure") throw squashAtomCommandFailure(result);
+    const url = resolveAssetUrl(httpBaseUrl, result.value.relativeUrl);
+    if (url === null) throw new Error(gt("Reconnect to the environment and try again."));
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(gt("The file could not be loaded. Try again."));
+    // Blob downloads keep desktop's custom app scheme from navigating to an external browser.
+    const downloadUrl = URL.createObjectURL(await response.blob());
+    setTimeout(() => URL.revokeObjectURL(downloadUrl), 30_000);
+    const anchor = document.createElement("a");
+    anchor.href = downloadUrl;
+    anchor.download = name.split(/[\\/]/).at(-1) || name;
+    anchor.click();
   };
 }
 

@@ -12,13 +12,22 @@ import { useGT, useMessages } from "gt-react-native";
 import { type ComponentProps, type ReactNode, useId, useState } from "react";
 import { Platform, View } from "react-native";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
-import { EnvironmentId, type ProjectReadFileResult, ThreadId } from "@fcode/contracts";
+import {
+  type AssetResource,
+  EnvironmentId,
+  type ProjectReadFileResult,
+  ThreadId,
+} from "@fcode/contracts";
 import { videoMimeType } from "@fcode/shared/video";
 import {
+  hostPreviewMimeTypeFromExtension,
   isWorkspaceBrowserPreviewPath,
   isWorkspaceImagePreviewPath,
   mediaMimeTypeFromExtension,
 } from "@fcode/shared/filePreview";
+import { errorDisplayMessage } from "@fcode/client-runtime/errors";
+import { settlePromise, squashAtomCommandFailure } from "@fcode/client-runtime/state/runtime";
+import { AsyncResult } from "effect/reactivity";
 import { mediaFileReference } from "@fcode/client-runtime/media-reference";
 
 import { ScreenContent } from "../../components/ui/ScreenContent";
@@ -28,11 +37,14 @@ import { AudioFilePreview } from "./AudioFilePreview";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { FilePreviewModal, type FilePreviewSource } from "../../components/ui/FilePreviewModal";
 import { LoadingScreen } from "../../components/LoadingScreen";
+import * as Dialog from "../../components/ui/Dialog";
+import { downloadAndShareAttachment } from "../../lib/attachmentDownload";
 import { copyTextWithHaptic } from "../../lib/copyTextWithHaptic";
 import { isPdfFile } from "../../lib/filePreview";
 import { tryOpenExternalUrl } from "../../lib/openExternalUrl";
 import { useUniwindTheme } from "../../lib/useUniwindTheme";
 import type { MediaVideoPreviewSource } from "../../lib/videoPreviewSource";
+import { refreshAssetUrl } from "../../state/assets";
 import { useMediaActions } from "../../state/mediaActions";
 import { type MediaActionsSource } from "../../lib/mediaActionsSource";
 import { useThreadSelection } from "../../state/use-thread-selection";
@@ -857,6 +869,45 @@ export function ThreadFileScreen(props: ThreadFileRouteScreenProps) {
     </>
   );
 
+  const [savingFile, setSavingFile] = useState(false);
+  const saveFile = async () => {
+    if (
+      savingFile ||
+      environmentId === null ||
+      cwd === null ||
+      targetPath === null ||
+      relativePath === null
+    )
+      return;
+    setSavingFile(true);
+    const name = basename(relativePath);
+    const resource: AssetResource =
+      threadId === null
+        ? { _tag: "draft-workspace-file", cwd, path: targetPath, disposition: "attachment" }
+        : { _tag: "media-file", threadId, path: targetPath, disposition: "attachment" };
+    const result = await settlePromise(async () => {
+      const url = await refreshAssetUrl(environmentId, resource);
+      if (!url) throw new Error(gt("Reconnect to this environment and try again."));
+      await downloadAndShareAttachment({
+        url,
+        attachment: {
+          name,
+          mimeType:
+            hostPreviewMimeTypeFromExtension(name.slice(name.lastIndexOf("."))) ??
+            "application/octet-stream",
+        },
+        signal: new AbortController().signal,
+      });
+    });
+    setSavingFile(false);
+    if (AsyncResult.isFailure(result)) {
+      Dialog.alert(
+        gt("Could not share file"),
+        errorDisplayMessage(squashAtomCommandFailure(result), messages) ?? gt("Please try again."),
+      );
+    }
+  };
+
   const fileMenuActions = (() => {
     if (relativePath === null) return [];
     const canToggleMode = canPreview && !isImageFile && !isVideoFile && !isAudioFile;
@@ -925,6 +976,16 @@ export function ThreadFileScreen(props: ThreadFileRouteScreenProps) {
                 ),
             } as const,
           ]),
+      // Images and videos save through their media actions above.
+      directoryPath === null && !mediaSource && canReadFiles
+        ? ({
+            id: "save-file",
+            title: savingFile ? gt("Preparing file…") : gt("Save or share"),
+            icon: "square.and.arrow.up",
+            inline: false,
+            onPress: () => void saveFile(),
+          } as const)
+        : null,
       fileContents !== null
         ? ({
             id: "copy-contents",

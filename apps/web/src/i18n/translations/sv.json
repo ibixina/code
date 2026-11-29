@@ -1510,6 +1510,7 @@
   "10348092dfed8b11": "VS Code-temat har ingen ”editor.background”-färg, så det finns inget att bygga en palett från.",
   "206811f6f441bfc7": "Det här projektet förbereder worktrees med ett eget kommando, som ingen har godkänt som det är skrivet nu. Den här anslutningen kan inte godkänna det: godkänn det från en klient som får använda terminalen.",
   "b8087c9a70c26da9": "Det gick inte att godkänna layoutkommandot för worktrees.",
+  "122b9cea7561b102": "Filen kunde inte läsas in. Försök igen.",
   "6dff8d487001c6cf": "Responsiv",
   "f5f61c338cc5aeb5": "Enhetsverktygsfält för webbläsaren",
   "3b4eb5b5ec5e60cb": "Enhetsförval för webbläsaren",
@@ -3220,10 +3221,7 @@
     {
       "t": "span",
       "i": 2,
-      "c": [
-        " ",
-        "på datorn som öppnade den här sidan"
-      ]
+      "c": [" ", "på datorn som öppnade den här sidan"]
     }
   ],
   "b2d53b4d1d48fbef": [
@@ -3235,10 +3233,7 @@
     {
       "t": "span",
       "i": 2,
-      "c": [
-        " ",
-        "· den som kör den får den här åtkomsten"
-      ]
+      "c": [" ", "· den som kör den får den här åtkomsten"]
     }
   ],
   "c54cc9c75db9dc58": "Godkänn bara en inloggning som du själv precis har startat.",
@@ -5553,7 +5548,6 @@
   "1fa77e2215e127aa": "Visa HTML-källa",
   "6323535f64b8ee07": "Visa renderad sida",
   "bacac727c7de559b": "Kunde inte läsa in den här filen.",
-  "122b9cea7561b102": "Filen kunde inte läsas in. Försök igen.",
   "dc429ef6ac7de65e": "Kunde inte spara filen",
   "d32b07774b698afa": "Försök igen.",
   "9ca4c5ac872f9163": "Det gick inte att läsa in ljudet.",
@@ -5638,6 +5632,7 @@
   "a2bded0a93096ada": "Uppdaterar…",
   "d01b4e0c6eb73eed": "Uppdatera filer",
   "67e51fb7f3d0c0c0": "Sök filer",
+  "5004547dc22a40db": "Ladda ned",
   "cd70aabc7dad56a8": "Kopiera omnämnande",
   "3c3e2a86f7fb439d": "Det gick inte att kopiera omnämnandet",
   "b3a779a7cf9fccab": "Öppna en chatt för det här projektet och försök igen.",
@@ -10130,7 +10125,6 @@
   "8c24e88e226fce57": "Installationen misslyckades.",
   "132b21b672824737": "Kunde inte söka efter uppdateringar",
   "d1c62f207937d80b": "Sökningen efter uppdateringar misslyckades.",
-  "5004547dc22a40db": "Ladda ned",
   "7d04c4f0bdb67741": "Uppdaterad",
   "943047215ad556d5": "Sök efter uppdateringar",
   "a474bef3f2ff5815": "Uppdatering tillgänglig.",

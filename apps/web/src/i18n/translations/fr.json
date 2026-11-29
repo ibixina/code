@@ -1510,6 +1510,7 @@
   "10348092dfed8b11": "Ce thème VS Code n’a pas de couleur « editor.background » ; impossible d’en dériver une palette.",
   "206811f6f441bfc7": "Ce projet prépare ses worktrees avec sa propre commande, que personne n’a approuvée telle qu’elle est écrite actuellement. Cette connexion ne peut pas l’approuver : approuvez-la depuis un client qui peut utiliser le terminal.",
   "b8087c9a70c26da9": "Impossible d’approuver la commande de disposition des worktrees.",
+  "122b9cea7561b102": "Impossible de charger le fichier. Réessayez.",
   "6dff8d487001c6cf": "Adaptatif",
   "f5f61c338cc5aeb5": "Barre d’outils des appareils du navigateur",
   "3b4eb5b5ec5e60cb": "Préréglage d’appareil du navigateur",
@@ -3220,10 +3221,7 @@
     {
       "t": "span",
       "i": 2,
-      "c": [
-        " ",
-        "sur l’ordinateur qui a ouvert cette page"
-      ]
+      "c": [" ", "sur l’ordinateur qui a ouvert cette page"]
     }
   ],
   "b2d53b4d1d48fbef": [
@@ -3235,10 +3233,7 @@
     {
       "t": "span",
       "i": 2,
-      "c": [
-        " ",
-        "· quiconque l’exécute obtient cet accès"
-      ]
+      "c": [" ", "· quiconque l’exécute obtient cet accès"]
     }
   ],
   "c54cc9c75db9dc58": "N’approuvez qu’une connexion que vous venez de lancer.",
@@ -5553,7 +5548,6 @@
   "1fa77e2215e127aa": "Afficher la source HTML",
   "6323535f64b8ee07": "Afficher la page rendue",
   "bacac727c7de559b": "Impossible de charger ce fichier.",
-  "122b9cea7561b102": "Impossible de charger le fichier. Réessayez.",
   "dc429ef6ac7de65e": "Impossible d’enregistrer le fichier",
   "d32b07774b698afa": "Veuillez réessayer.",
   "9ca4c5ac872f9163": "Impossible de charger l’audio.",
@@ -5638,6 +5632,7 @@
   "a2bded0a93096ada": "Actualisation…",
   "d01b4e0c6eb73eed": "Actualiser les fichiers",
   "67e51fb7f3d0c0c0": "Rechercher des fichiers",
+  "5004547dc22a40db": "Télécharger",
   "cd70aabc7dad56a8": "Copier la mention",
   "3c3e2a86f7fb439d": "Échec de la copie de la mention",
   "b3a779a7cf9fccab": "Ouvrez une discussion pour ce projet et réessayez.",
@@ -10122,7 +10117,6 @@
   "8c24e88e226fce57": "L’installation a échoué.",
   "132b21b672824737": "Impossible de rechercher des mises à jour",
   "d1c62f207937d80b": "La recherche de mises à jour a échoué.",
-  "5004547dc22a40db": "Télécharger",
   "7d04c4f0bdb67741": "À jour",
   "943047215ad556d5": "Rechercher des mises à jour",
   "a474bef3f2ff5815": "Mise à jour disponible.",

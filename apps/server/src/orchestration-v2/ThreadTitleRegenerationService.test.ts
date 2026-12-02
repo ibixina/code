@@ -407,7 +407,9 @@ describe("ThreadTitleRegenerationService", () => {
           assert.equal(settled.thread.title, expectedTitle ?? title, key);
           assert.equal(
             (yield* outbox.listByCommandId(requestId)).some(
-              (effect) => effect.request.type === "thread-title.generate",
+              (effect) =>
+                effect.request.type === "thread-title.generate" &&
+                effect.request.kind.type !== "task",
             ),
             generates,
             key,
@@ -486,7 +488,9 @@ describe("ThreadTitleRegenerationService", () => {
           assert.equal(settled.thread.title, expectedTitle, key);
           assert.equal(
             (yield* outbox.listByCommandId(requestId)).some(
-              (effect) => effect.request.type === "thread-title.generate",
+              (effect) =>
+                effect.request.type === "thread-title.generate" &&
+                effect.request.kind.type !== "task",
             ),
             generates,
             key,
@@ -1008,6 +1012,73 @@ describe("ThreadTitleRegenerationService", () => {
         assert.deepInclude(projection.thread.lastTitleRegeneration, {
           requestId,
           status: "unchanged",
+        });
+      }).pipe(Effect.provide(harness.layer));
+    }),
+  );
+
+  it.effect("names a follow-up's task from the agent reply it answers", () =>
+    Effect.gen(function* () {
+      const harness = makeHarness({
+        generateTitle: () => Effect.succeed({ title: "Run Four-Parameter Ablation" }),
+      });
+      yield* Effect.gen(function* () {
+        const threads = yield* ThreadManagement.ThreadManagementService;
+        const titleRegeneration = yield* ThreadTitleRegeneration.ThreadTitleRegenerationService;
+        const outbox = yield* EffectOutbox.EffectOutboxV2;
+        const prefix = "thread:task";
+        const threadId = yield* createThread({ command: `${prefix}:create`, thread: prefix });
+        const fresh = yield* createThread({
+          command: `${prefix}:fresh`,
+          thread: `${prefix}:fresh`,
+        });
+        yield* dispatchUserMessage({
+          command: `${prefix}:fresh:first`,
+          threadId: fresh,
+          text: "go",
+        });
+        assert.isEmpty(
+          (yield* outbox.listByCommandId(CommandId.make(`${prefix}:fresh:first`))).filter(
+            (effect) => effect.request.type === "thread-title.generate",
+          ),
+          "a first message is what the title names",
+        );
+        const runId = RunId.make(`${prefix}:run:0`);
+        yield* recordRun({
+          threadId,
+          runId,
+          ordinal: 1,
+          user: "Estimate mutual information for the model",
+          assistant: "Option 1 is a two-parameter fit. Option 2 is a four-parameter ablation.",
+        });
+        const requestId = CommandId.make(`${prefix}:follow-up`);
+        yield* dispatchUserMessage({ command: requestId, threadId, text: "do option 2" });
+
+        const kinds = (yield* outbox.listByCommandId(requestId)).flatMap((effect) =>
+          effect.request.type === "thread-title.generate" ? [effect.request.kind] : [],
+        );
+        assert.deepStrictEqual(kinds, [
+          {
+            type: "task",
+            messageId: MessageId.make(`${requestId}:message`),
+            replyToRunId: runId,
+          },
+        ]);
+        const [kind] = kinds;
+        if (kind?.type !== "task") return assert.fail("expected a task kind");
+
+        yield* titleRegeneration.execute({ threadId, requestId, kind });
+
+        const projection = yield* threads.getThreadProjection(threadId);
+        assert.equal(projection.thread.currentTask, "Run Four-Parameter Ablation");
+        assert.equal(projection.thread.title, "Seed title");
+        assert.deepInclude(harness.generateThreadTitle.mock.calls[0]?.[0], {
+          message: "do option 2",
+          task: {
+            threadTitle: "Seed title",
+            previousReply:
+              "Option 1 is a two-parameter fit. Option 2 is a four-parameter ablation.",
+          },
         });
       }).pipe(Effect.provide(harness.layer));
     }),

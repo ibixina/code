@@ -17,10 +17,7 @@ import { threadEnvironment } from "../../state/threads";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { useVisibleSecondClock } from "./use-visible-second-clock";
 import type { ThreadMoveDestination } from "./threadOrder";
-import type {
-  EnvironmentProject,
-  EnvironmentThreadShell,
-} from "@fcode/client-runtime/state/shell";
+import type { EnvironmentProject, EnvironmentThreadShell } from "@fcode/client-runtime/state/shell";
 import type { EnvironmentThreadSearchMatch } from "@fcode/client-runtime/state/thread-search";
 import {
   formatWorkingDurationLabel,
@@ -1402,7 +1399,7 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
             selected
               ? selectedThreadRowColors.foregroundClassName
               : rowAppearance.foregroundClassName,
-            isRegeneratingTitle && "opacity-55",
+            isRegeneratingTitle && thread.currentTask === null && "opacity-55",
           )}
           numberOfLines={2}
           onTextLayout={
@@ -1416,7 +1413,7 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
               : undefined
           }
         >
-          {thread.title}
+          {thread.currentTask ?? thread.title}
         </Text>
         <View className="flex-row items-center gap-1.5" style={{ minHeight: titleLineHeight }}>
           {props.hasQueuedMessages ? <QueuedMessageIcon selected={selected} /> : null}
@@ -1506,6 +1503,22 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
           )}
         </View>
       </View>
+      {thread.currentTask !== null ? (
+        // The latest task leads the card, so the thread title moves under it.
+        <Text
+          className={cn(
+            "mt-0.5 text-xs",
+            selected
+              ? selectedThreadRowColors.mutedForegroundClassName
+              : rowAppearance.tertiaryForegroundClassName,
+            isRegeneratingTitle && "opacity-55",
+          )}
+          style={{ paddingLeft: titleTextInset }}
+          numberOfLines={1}
+        >
+          {thread.title}
+        </Text>
+      ) : null}
       {props.searchMatch ? (
         <View className="mt-1" style={{ paddingLeft: titleTextInset }}>
           <ThreadSearchMatchExcerpt

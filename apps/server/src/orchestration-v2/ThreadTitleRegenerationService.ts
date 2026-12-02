@@ -39,7 +39,12 @@ export class ThreadTitleRegenerationService extends Context.Service<
       readonly requestId: CommandId;
       readonly kind:
         | { readonly type: "initial"; readonly messageId: MessageId }
-        | { readonly type: "regenerate" };
+        | { readonly type: "regenerate" }
+        | {
+            readonly type: "task";
+            readonly messageId: MessageId;
+            readonly replyToRunId?: RunId | undefined;
+          };
     }) => Effect.Effect<
       void,
       | OrchestratorV2Error
@@ -151,15 +156,90 @@ const make = Effect.gen(function* () {
       : { title, history: context.message };
   });
 
+  const generateTask = Effect.fn("ThreadTitleRegenerationService.generateTask")(function* (input: {
+    readonly threadId: ThreadId;
+    readonly requestId: CommandId;
+    readonly messageId: MessageId;
+    readonly replyToRunId?: RunId | undefined;
+  }) {
+    const projection = yield* threads.getThreadRecords(input.threadId, ["messages"], {
+      messageIds: [input.messageId],
+    });
+    const message = projection.messages.find((candidate) => candidate.id === input.messageId);
+    if (message === undefined) return;
+    const text = isAttachmentOnlyBootstrapPrompt(message.text) ? "" : message.text;
+    if (text.trim().length === 0 && message.attachments.length === 0) return;
+    const project = yield* projects.get(projection.thread.projectId);
+    if (Option.isNone(project)) return;
+    const reply =
+      input.replyToRunId === undefined
+        ? undefined
+        : (yield* threads.getThreadRecords(input.threadId, ["messages"], {
+            messageRunIds: [input.replyToRunId],
+            messageRoles: ["assistant"],
+          })).messages.findLast((candidate) => candidate.text.trim().length > 0)?.text;
+    const settings = resolveProjectSettings(
+      yield* serverSettings.getSettings,
+      projection.thread.projectId,
+    ).settings;
+    const worktreePath = projection.thread.worktreePath;
+    const worktreeExists =
+      worktreePath !== null &&
+      (yield* fileSystem.exists(worktreePath).pipe(Effect.orElseSucceed(() => false)));
+    const previousTask = projection.thread.currentTask ?? undefined;
+    const result = yield* textGeneration.generateThreadTitle({
+      cwd: worktreeExists ? worktreePath : project.value.workspaceRoot,
+      message: text,
+      projectTitle: project.value.title,
+      attachments: message.attachments,
+      task: {
+        threadTitle: projection.thread.title,
+        ...(previousTask === undefined ? {} : { previousTask }),
+        ...(reply === undefined ? {} : { previousReply: reply }),
+      },
+      modelSelection: settings.textGenerationModelSelection,
+      projectId: projection.thread.projectId,
+    });
+    const task = result.title.trim();
+    if (task.length === 0 || task === "New thread" || task === previousTask?.trim()) return;
+    yield* threads.dispatch({
+      type: "thread.title.regeneration.complete",
+      commandId: CommandId.make(`${input.requestId}:task-complete`),
+      threadId: input.threadId,
+      requestId: input.requestId,
+      task,
+    });
+  });
+
   const execute: ThreadTitleRegenerationService["Service"]["execute"] = Effect.fn(
     "ThreadTitleRegenerationService.execute",
   )(function* (input) {
+    if (input.kind.type === "task") {
+      // A missing task line only leaves the row on its title, so failures stay quiet.
+      return yield* generateTask({
+        threadId: input.threadId,
+        requestId: input.requestId,
+        messageId: input.kind.messageId,
+        replyToRunId: input.kind.replyToRunId,
+      }).pipe(
+        Effect.catchCause((cause) =>
+          Cause.hasInterruptsOnly(cause)
+            ? Effect.interrupt
+            : Effect.logWarning("Thread task generation failed", {
+                threadId: input.threadId,
+                requestId: input.requestId,
+                cause,
+              }),
+        ),
+      );
+    }
+    const kind = input.kind;
     const outcome: Outcome | { readonly status: "stale" } = yield* Effect.gen(function* () {
       const projection = yield* threads.getThreadRecords(
         input.threadId,
         ["messages"],
-        input.kind.type === "initial"
-          ? { messageIds: [input.kind.messageId] }
+        kind.type === "initial"
+          ? { messageIds: [kind.messageId] }
           : { messageRoles: ["user", "assistant"] },
       );
       if (projection.thread.titleRegeneration?.requestId !== input.requestId) {
@@ -175,8 +255,8 @@ const make = Effect.gen(function* () {
         readonly message: string;
         readonly attachments: ReadonlyArray<ChatAttachment>;
       };
-      if (input.kind.type === "initial") {
-        const messageId = input.kind.messageId;
+      if (kind.type === "initial") {
+        const messageId = kind.messageId;
         const message = projection.messages.find(
           (candidate) => candidate.id === messageId && !candidate.streaming,
         );
@@ -225,7 +305,7 @@ const make = Effect.gen(function* () {
         message: context.message,
         projectTitle: project.value.title,
         attachments: context.attachments,
-        ...(input.kind.type === "regenerate" ? { previousTitle: projection.thread.title } : {}),
+        ...(kind.type === "regenerate" ? { previousTitle: projection.thread.title } : {}),
         ...(inherited === undefined ? {} : { forkSource: inherited }),
         instructions: settings.threadTitleInstructions,
         modelSelection: settings.textGenerationModelSelection,
@@ -233,12 +313,12 @@ const make = Effect.gen(function* () {
       });
       const generatedTitle = result.title.trim();
       return generatedTitle === "New thread" ||
-        (input.kind.type === "regenerate" && generatedTitle === projection.thread.title.trim())
+        (kind.type === "regenerate" && generatedTitle === projection.thread.title.trim())
         ? { status: "unchanged" as const }
         : { status: "renamed" as const, title: result.title };
     }).pipe(
       Effect.retry({
-        times: input.kind.type === "initial" ? 2 : 0,
+        times: kind.type === "initial" ? 2 : 0,
         schedule: Schedule.exponential("2 seconds"),
       }),
       Effect.catchCause((cause) =>
@@ -255,7 +335,7 @@ const make = Effect.gen(function* () {
     if (outcome.status === "stale") {
       return;
     }
-    yield* complete({ ...input, outcome });
+    yield* complete({ ...input, kind, outcome });
   });
 
   return ThreadTitleRegenerationService.of({ execute });

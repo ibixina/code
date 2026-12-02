@@ -1,6 +1,6 @@
 # Text generation models
 
-fcode writes some text for you: thread titles, commit messages, pull request titles and
+fcode writes some text for you: thread titles, the task line for each follow-up message, commit messages, pull request titles and
 descriptions, branch names, and voice transcript cleanup. Pick the model for this in
 **Settings → Threads → Text generation model**. **Settings → Source control & issues** and
 **Settings → Voice** can each pick a different one.

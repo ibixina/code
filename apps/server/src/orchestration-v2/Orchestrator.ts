@@ -742,7 +742,12 @@ function pendingThreadTitleGenerationEffect(
   threadId: ThreadId,
   kind:
     | { readonly type: "initial"; readonly messageId: MessageId }
-    | { readonly type: "regenerate" },
+    | { readonly type: "regenerate" }
+    | {
+        readonly type: "task";
+        readonly messageId: MessageId;
+        readonly replyToRunId?: RunId;
+      },
 ): PendingOrchestrationEffectV2 {
   return {
     id: `effect:${commandId}:thread-title.generate`,
@@ -5558,6 +5563,9 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
             updatedAt: thread.updatedAt,
           };
         case "thread.title.regeneration.complete":
+          if (command.task !== undefined) {
+            return { ...thread, currentTask: command.task, updatedAt: now };
+          }
           return thread.titleRegeneration?.requestId === command.requestId
             ? {
                 ...thread,
@@ -7617,6 +7625,27 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         }),
       ]);
       projection = applyToProjection(projection, event);
+    } else if (
+      !isNativeMaintenanceCommand(command) &&
+      !automaticWake &&
+      projection.thread.lineage.relationshipToParent !== "subagent" &&
+      // A first message is what the title already names.
+      (yield* projectionStore.getMessageCount(command.threadId).pipe(mapDispatchError(command))) > 0
+    ) {
+      // The latest run's reply lets a terse follow-up such as "do option 2" name its task.
+      // Messages load only for recent runs, so the worker reads that reply itself.
+      const replyRun = projection.runs.reduce<(typeof projection.runs)[number] | undefined>(
+        (latest, run) => (latest === undefined || run.ordinal > latest.ordinal ? run : latest),
+        undefined,
+      );
+      yield* Ref.update(effects, (existing) => [
+        ...existing,
+        pendingThreadTitleGenerationEffect(command.commandId, command.threadId, {
+          type: "task",
+          messageId: command.messageId,
+          ...(replyRun === undefined ? {} : { replyToRunId: replyRun.id }),
+        }),
+      ]);
     }
     let modelSelection = command.modelSelection ?? projection.thread.modelSelection;
     // Native goal commands must not steer an existing turn.

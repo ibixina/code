@@ -50,6 +50,7 @@ import {
   ClockIcon,
   FolderGit2Icon,
   GitBranchIcon,
+  ListTodoIcon,
   MessageCircleQuestionIcon,
   PinIcon,
   PinOffIcon,
@@ -325,6 +326,12 @@ function SidebarThreadTooltip({
           ) : null
         }
       >
+        {thread.currentTask ? (
+          <div className="flex min-w-0 items-center gap-2">
+            <ListTodoIcon className="size-3 shrink-0 stroke-muted-foreground" />
+            <div className="min-w-0 text-foreground/75">{thread.currentTask}</div>
+          </div>
+        ) : null}
         {projectDisplayName ? (
           <div className="flex min-w-0 items-center gap-2">
             {project ? <ProjectFavicon project={project} className="size-3 shrink-0" /> : null}
@@ -1100,8 +1107,10 @@ const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThreadRowP
       </span>
     ) : null;
 
+  // Cards lead with the latest task and move the title beside the project.
+  const currentTask = variant === "card" && !isRenaming ? thread.currentTask : null;
   const accessibility = resolveSidebarRowAccessibility({
-    title: thread.title,
+    title: currentTask === null ? thread.title : `${thread.title}, ${currentTask}`,
     statusLabel: pendingSync ? gt("Pending") : (topStatus?.label ?? null),
     projectDisplayName: props.projectDisplayName,
     isActive: props.isActive,
@@ -1116,11 +1125,11 @@ const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThreadRowP
     />
   ) : (
     <span
-      ref={isRegeneratingTitle ? observeVisibleAnimation : undefined}
+      ref={isRegeneratingTitle && currentTask === null ? observeVisibleAnimation : undefined}
       className={cn(
         "min-w-0 flex-1 text-start text-sm transition-opacity motion-reduce:transition-none",
         shouldRecede ? "font-normal" : "font-medium",
-        isRegeneratingTitle
+        isRegeneratingTitle && currentTask === null
           ? "relative truncate text-muted-foreground"
           : variant !== "slim"
             ? cn(
@@ -1142,10 +1151,10 @@ const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThreadRowP
                       : "text-secondary-label/70",
               ),
       )}
-      dir={textDirection(thread.title)}
+      dir={textDirection(currentTask ?? thread.title)}
     >
-      {thread.title}
-      {isRegeneratingTitle ? (
+      {currentTask ?? thread.title}
+      {isRegeneratingTitle && currentTask === null ? (
         <ActivityShimmerOverlay className="truncate">{thread.title}</ActivityShimmerOverlay>
       ) : null}
     </span>
@@ -1596,7 +1605,30 @@ const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThreadRowP
               {/* Left of the status slot, the pin would slide when hover swaps the
                 label for the wider row controls. */}
               {pinIndicator}
-              {props.projectDisplayName ? (
+              {currentTask !== null ? (
+                <span className="flex min-w-0 flex-1 items-center gap-1 font-normal text-secondary-label text-xs">
+                  {props.projectDisplayName ? (
+                    <>
+                      <span className="max-w-[50%] shrink-0 truncate">
+                        {props.projectDisplayName}
+                      </span>
+                      <span aria-hidden>·</span>
+                    </>
+                  ) : null}
+                  <span
+                    ref={isRegeneratingTitle ? observeVisibleAnimation : undefined}
+                    className="relative min-w-0 truncate"
+                    dir={textDirection(thread.title)}
+                  >
+                    {thread.title}
+                    {isRegeneratingTitle ? (
+                      <ActivityShimmerOverlay className="truncate">
+                        {thread.title}
+                      </ActivityShimmerOverlay>
+                    ) : null}
+                  </span>
+                </span>
+              ) : props.projectDisplayName ? (
                 <span
                   className={cn("min-w-0 flex-1 truncate font-normal text-secondary-label text-xs")}
                 >

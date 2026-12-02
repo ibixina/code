@@ -3691,6 +3691,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                                 label={gt("Pinned", { $context: "sidebar section" })}
                                 visible={from !== null}
                                 isDropTarget={dragTargetSection === "pinned"}
+                                // Below the working shelf, labels mark where running work ends.
+                                persistent={workingThreads.length > 0 && pinnedThreads.length > 0}
                               />,
                             );
                             break;
@@ -3702,6 +3704,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                                 label={gt("Active", { $context: "sidebar section" })}
                                 visible={from !== null}
                                 isDropTarget={dragTargetSection === "active"}
+                                persistent={workingThreads.length > 0 && activeThreads.length > 0}
                               />,
                             );
                             break;

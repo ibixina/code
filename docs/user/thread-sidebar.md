@@ -130,13 +130,18 @@ If dragging is unavailable for one environment, update the fcode server running 
 environment. Pinned and active reordering require server support. Threads from older servers keep
 their default order until the server is updated.
 
+Each message after the first also gets a short task line, such as "Add heartbeat regression
+test", written by the text generation model. Once a thread has one, its card leads with the task
+and shows the title beside the project. Replies like "continue" or "yes" keep the current task.
+Hover a card to see both in full.
+
 To generate a fresh title from the conversation, open a thread's menu and choose
 **Regenerate title**. The action is unavailable while title generation is in progress
 or when the connected environment needs a server update.
 
 To change how titles are written, add **Thread title instructions** in **Settings → Threads →
 Text generation**, under Advanced, such as a length limit or an identifier to put first. They apply to new and
-regenerated titles. Select a project to give it its own instructions.
+regenerated titles, not task lines. Select a project to give it its own instructions.
 
 Agents connected through fcode can use the same server-owned metadata workflow to
 rename a thread, regenerate its title, or link and unlink a pull request. These changes
